@@ -6,7 +6,8 @@
   const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const B = Base, R = Roles;
   const SIGNATURE = '<span class="signature"><span>Conçu par</span> <b>BuildCode</b><i>N</i></span>';
-  const LOGO = 'assets/img/logo-rcci-2.png';
+  const LOGO = 'assets/img/sng-ami-icone.png';          // icône SNG-AMI (menu, tableau de bord, connexion)
+  const LOGO_CARTE = 'assets/img/sng-ami-carte.jpg';   // logo SNG-AMI sur fond beige (carte d'accueil)
   const ico = {
     accueil:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
     membres:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.6 0 4 1.9 4 4.6"/>',
@@ -117,7 +118,7 @@
     const enLigne = location.protocol === 'https:' && !/[?&]demo=1/.test(location.search);   // en ligne, les comptes de démonstration restent cachés, sauf adresse « ?demo=1 » (version d'essai)
     e.innerHTML = `<div class="orbite o1"></div><div class="orbite o2"></div>
       <form class="carte-entree" id="f-entree" autocomplete="off">
-        <img class="logo petit" src="${LOGO}" alt="Renouveau Charismatique Catholique — Côte d'Ivoire">
+        <img class="logo petit" src="${LOGO}" alt="SNG-AMI">
         <h1>Connexion</h1>
         <p class="sous">Accédez à la base nationale des membres.</p>
         ${msg?`<div class="erreur-entree">${esc(msg)}</div>`:''}
@@ -145,9 +146,9 @@
   function ecranAccueil(){
     const e = $('#ecran-accueil'); e.hidden = false;
     e.innerHTML = `<div class="orbite o1"></div><div class="orbite o2"></div>
-      <div class="carte-entree" role="region" aria-label="Accueil du Système National de Gestion">
-        <img class="logo" src="${LOGO}" alt="Renouveau Charismatique Catholique — Côte d'Ivoire">
-        <p class="baseline">Gestion des membres, des activités et des présences du Renouveau Charismatique</p>
+      <div class="carte-entree" role="region" aria-label="Accueil du Système national de gestion des activités du ministère intercession">
+        <img class="logo logo-carte" src="${LOGO_CARTE}" alt="SNG-AMI — Renouveau Charismatique Catholique de Côte d'Ivoire">
+        <p class="baseline">Système national de gestion des <br>activités du ministère intercession</p>
         <p class="pastille-etab">Côte d’Ivoire · Paix et joie</p>
         <button class="btn btn-rouge btn-bloc" type="button" id="b-entrer">Accéder à l’application</button>
         <p class="note-entree">Membres · Activités · Contrôle · Statistiques</p>
