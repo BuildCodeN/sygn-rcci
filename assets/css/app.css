@@ -511,3 +511,23 @@ tr.clic{cursor:pointer} tr.clic:hover td{background:#fff8d6}
 .marque .pastille img{width:58px;height:58px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));}
 @media (max-width:600px){.carte-entree .logo.logo-carte{max-height:150px;max-width:150px;margin-bottom:8px;border-radius:12px;}}
 @media (max-width:600px) and (max-height:700px){.carte-entree .logo.logo-carte{max-height:104px;max-width:104px;}}
+
+/* v18 — la carte d'accueil utilise l'icône SNG-AMI (coins déjà arrondis) */
+.carte-entree .logo.logo-carte,.carte-entree .logo.petit{border-radius:0;filter:drop-shadow(0 8px 14px rgba(11,33,80,.28));}
+.carte-entree .logo.logo-carte{max-height:164px;max-width:164px;}
+@media (max-width:600px){.carte-entree .logo.logo-carte{max-height:160px;max-width:160px;}}
+@media (max-width:600px) and (max-height:700px){.carte-entree .logo.logo-carte{max-height:96px;max-width:96px;}}
+
+/* v19 — carte d'accueil : la pastille « Côte d'Ivoire · Paix et joie » a la taille du bouton ; titre coupé après « activités » */
+.carte-entree[role="region"]{--h-ent:48px;}
+.carte-entree[role="region"] .pastille-etab,.carte-entree[role="region"] #b-entrer{width:100%;height:var(--h-ent);min-height:0;box-sizing:border-box;margin-left:0;margin-right:0;}
+.carte-entree[role="region"] #b-entrer{display:flex;align-items:center;justify-content:center;padding-top:0;padding-bottom:0;}
+.carte-entree[role="region"] .pastille-etab{padding:0 10px;white-space:nowrap;font-size:14px;}
+.carte-entree[role="region"] .baseline{white-space:nowrap;}
+@media (max-width:600px){
+  .carte-entree[role="region"]{--h-ent:42px;}
+  .carte-entree[role="region"] .pastille-etab{font-size:12px;}
+  .carte-entree[role="region"] .pastille-etab::before{width:6px;height:6px;margin-right:16px;box-shadow:9px 0 0 var(--jaune-2),18px 0 0 var(--bleu);}
+  .carte-entree[role="region"] .pastille-etab::after{width:6px;height:6px;margin-left:16px;box-shadow:-9px 0 0 var(--jaune-2),-18px 0 0 var(--rouge);}
+  .carte-entree[role="region"] .baseline{font-size:clamp(8.5px,3.05vw,11px);}
+}
