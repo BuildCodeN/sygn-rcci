@@ -38,6 +38,23 @@
   const etat = { membreSel:null, recherche:'', refSec:'', fDio:'', fSec:'', fMin:'', refOnglet:'dioceses', stat:'',
     ctrl:{activiteId:'', type:'cni', nom:'', numero:'', naissance:'', mem:true, res:null, choisi:null, valide:null, nouveau:false, auto:false, scan:false, scanAuto:false, scanNom:'', scanPrenoms:''} };
 
+  /* ------------------------------------------------ tableaux adaptables (tous modules)
+     Chaque tableau est placé dans un bloc défilant (jamais coupé) ; chaque cellule reçoit l'intitulé de sa colonne :
+     sur téléphone et tablette, le CSS transforme chaque ligne en fiche lisible, sans défilement latéral. */
+  function adapterTableaux(){
+    document.querySelectorAll('.tableau').forEach(t => {
+      if(t.closest('.apercu-col')) return;
+      if(!t.parentElement.classList.contains('defile')){ const d = document.createElement('div'); d.className = 'defile'; t.parentNode.insertBefore(d, t); d.appendChild(t); }
+      const ths = [...t.querySelectorAll('thead th')].map(x => x.textContent.trim());
+      if(ths.length >= 7) t.classList.add("dense");
+      t.querySelectorAll('tbody tr, tfoot tr').forEach(tr => [...tr.children].forEach((td, i) => { if(td.colSpan > 1 || td.dataset.l !== undefined) return; td.dataset.l = ths[i] || ''; if(!ths[i]) td.classList.add('sans-titre'); }));
+      // cellule d'actions (plusieurs boutons) : les boutons passent à la ligne au lieu d'élargir le tableau
+      t.querySelectorAll('tbody td').forEach(td => { if(td.children.length >= 2 && [...td.children].every(c => c.matches('button, .btn')) ){ const d = document.createElement('div'); d.className = 'actions-ligne'; while(td.firstChild) d.appendChild(td.firstChild); td.appendChild(d); } });
+    });
+  }
+  let _adapt = null;
+  new MutationObserver(() => { clearTimeout(_adapt); _adapt = setTimeout(adapterTableaux, 30); }).observe(document.body, {childList:true, subtree:true});
+
   /* ------------------------------------------------------------ utilitaires */
   function toast(msg, ko){ const z=$('#toasts'), t=document.createElement('div'); t.className='toast'+(ko?' ko':''); t.textContent=msg; z.appendChild(t); setTimeout(()=>t.remove(),3800); }
   const initiales = m => ((m.prenoms||'?')[0] + (m.nom||'?')[0]).toUpperCase();
@@ -235,7 +252,7 @@
       <div class="bandeau"><div><div class="sur">${esc(R.role(user).nom)}${R.libellePortee(user)?' · '+esc(R.libellePortee(user)):''}</div>
         <h2>${h<18?'Bonjour':'Bonsoir'}, ${esc(user.nom)}</h2><p>${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p>
         <div class="raccourcis">${R.peutPage(user,'controle')?'<button class="btn btn-rouge" data-go="controle">Ouvrir le poste de contrôle</button>':''}${R.peutPage(user,'membres')?'<button class="btn btn-contour" data-go="membres">Consulter les membres</button>':''}</div></div>
-        <img src="${LOGO}" alt=""></div>
+      </div>
       <div class="grille c4">
         <div class="tuile kpi b"><div class="k">Membres enregistrés</div><div class="v">${mm.length}</div><div class="note">${user.role==='admin'?'base nationale':'dans votre périmètre'}</div></div>
         <div class="tuile kpi j"><div class="k">Activités à contrôler</div><div class="v">${enCours}</div><div class="note">ouvertes ou en cours</div></div>
@@ -739,8 +756,8 @@
     let liste = d[k]; if(k === 'paroisses' && etat.refSec) liste = liste.filter(x => etat.refSec === 'none' ? !x.secteurId : x.secteurId === etat.refSec);
     v.innerHTML = `<div class="outils">${ong.map(o=>`<button class="btn ${o[0]===k?'btn-marine':'btn-contour'} btn-s" data-o="${o[0]}">${o[1]} (${d[o[0]].length})</button>`).join('')}</div>
       ${k==='paroisses'?`<div class="outils"><select id="r-fs" style="max-width:260px"><option value="">Toutes les paroisses</option><option value="none" ${etat.refSec==='none'?'selected':''}>Paroisses sans secteur (${d.paroisses.filter(x=>!x.secteurId && d.secteurs.some(s=>s.dioceseId===x.dioceseId)).length})</option>${d.secteurs.map(s=>`<option value="${s.id}" ${etat.refSec===s.id?'selected':''}>${esc(s.nom)} (${d.paroisses.filter(x=>x.secteurId===s.id).length})</option>`).join('')}</select><span class="muet petit">Rattachez chaque paroisse d’Abidjan à son secteur dans la colonne « Secteur ».</span></div>`:''}
-      <div class="grille c21" style="align-items:start"><div class="tuile" style="padding:0;overflow:hidden"><table class="tableau"><thead><tr><th>Nom</th>${parent?'<th>Diocèse</th>':''}${k==='paroisses'?'<th>Secteur</th>':''}<th></th></tr></thead><tbody>
-        ${liste.length?liste.map(x=>`<tr><td>${esc(x.nom)}</td>${parent?`<td>${esc(B.nom('dioceses',x.dioceseId))}</td>`:''}${k==='paroisses'?(d.secteurs.some(s=>s.dioceseId===x.dioceseId)?`<td><select data-sp="${x.id}" style="padding:6px 8px;width:auto;max-width:170px"><option value="">— sans secteur —</option>${d.secteurs.filter(s=>s.dioceseId===x.dioceseId).map(s=>`<option value="${s.id}" ${s.id===x.secteurId?'selected':''}>${esc(s.nom)}</option>`).join('')}</select></td>`:'<td class="muet">—</td>'):''}<td style="text-align:right"><button class="btn btn-contour btn-s" data-ren="${x.id}">Modifier</button> <button class="btn btn-danger btn-s" data-del="${x.id}">✕</button></td></tr>`).join(''):'<tr><td colspan="4"><div class="vide"><b>Liste vide</b>Collez la liste officielle à droite.</div></td></tr>'}</tbody></table></div>
+      <div class="grille ref-grille"><div class="tuile" style="padding:0;overflow:hidden"><div class="defile"><table class="tableau ref-table"><thead><tr><th>Nom</th>${parent?'<th>Diocèse</th>':''}${k==='paroisses'?'<th>Secteur</th>':''}<th class="ref-act">Actions</th></tr></thead><tbody>
+        ${liste.length?liste.map(x=>`<tr><td class="ref-nom">${esc(x.nom)}</td>${parent?`<td class="ref-dio">${esc(B.nom('dioceses',x.dioceseId))}</td>`:''}${k==='paroisses'?(d.secteurs.some(s=>s.dioceseId===x.dioceseId)?`<td class="ref-sec"><select data-sp="${x.id}"><option value="">— sans secteur —</option>${d.secteurs.filter(s=>s.dioceseId===x.dioceseId).map(s=>`<option value="${s.id}" ${s.id===x.secteurId?'selected':''}>${esc(s.nom)}</option>`).join('')}</select></td>`:'<td class="muet ref-sec">—</td>'):''}<td class="ref-act"><button class="btn btn-contour btn-s" data-ren="${x.id}">Modifier</button><button class="btn btn-danger btn-s" data-del="${x.id}" title="Supprimer" aria-label="Supprimer">✕</button></td></tr>`).join(''):'<tr><td colspan="4"><div class="vide"><b>Liste vide</b>Collez la liste officielle dans le bloc « Ajouter une liste ».</div></td></tr>'}</tbody></table></div></div>
       <div class="tuile"><h2>Ajouter une liste</h2><div class="sous">Un élément par ligne. Les doublons sont ignorés.</div>
         ${parent?`<label class="petit" style="font-weight:700">Diocèse</label><select id="r-dio" style="margin-bottom:10px">${options('dioceses','')}</select>`:''}
         ${k==='paroisses'?`<label class="petit" style="font-weight:700">Secteur (Abidjan uniquement)</label><select id="r-sec" style="margin-bottom:10px">${options('secteurs','')}</select>`:''}
